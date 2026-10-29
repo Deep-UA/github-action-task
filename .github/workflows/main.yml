@@ -1,1 +1,43 @@
+name: CI Node.js Project
 
+# Controls when the workflow will run
+on:
+  push:
+    branches:
+      -["**"]
+  pull_request:
+    branches:
+      - [ main ]
+  workflow_dispatch:
+
+
+jobs:
+
+  prepare:
+
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    if: ${{ !startsWith(github.event.repository.name, 'practical-devops-githubactions-') && !startsWith(github.event.repository.name, 'github-actions-task') }}
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Replace variables in README
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
